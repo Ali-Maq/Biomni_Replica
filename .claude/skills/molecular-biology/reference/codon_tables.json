@@ -1,0 +1,48 @@
+{
+  "standard": {
+    "TTT": "F", "TTC": "F", "TTA": "L", "TTG": "L",
+    "CTT": "L", "CTC": "L", "CTA": "L", "CTG": "L",
+    "ATT": "I", "ATC": "I", "ATA": "I", "ATG": "M",
+    "GTT": "V", "GTC": "V", "GTA": "V", "GTG": "V",
+    "TCT": "S", "TCC": "S", "TCA": "S", "TCG": "S",
+    "CCT": "P", "CCC": "P", "CCA": "P", "CCG": "P",
+    "ACT": "T", "ACC": "T", "ACA": "T", "ACG": "T",
+    "GCT": "A", "GCC": "A", "GCA": "A", "GCG": "A",
+    "TAT": "Y", "TAC": "Y", "TAA": "*", "TAG": "*",
+    "CAT": "H", "CAC": "H", "CAA": "Q", "CAG": "Q",
+    "AAT": "N", "AAC": "N", "AAA": "K", "AAG": "K",
+    "GAT": "D", "GAC": "D", "GAA": "E", "GAG": "E",
+    "TGT": "C", "TGC": "C", "TGA": "*", "TGG": "W",
+    "CGT": "R", "CGC": "R", "CGA": "R", "CGG": "R",
+    "AGT": "S", "AGC": "S", "AGA": "R", "AGG": "R",
+    "GGT": "G", "GGC": "G", "GGA": "G", "GGG": "G"
+  },
+  "codon_usage_ecoli": {
+    "most_preferred": {
+      "A": "GCG", "R": "CGT", "N": "AAC", "D": "GAT",
+      "C": "TGC", "Q": "CAG", "E": "GAA", "G": "GGC",
+      "H": "CAT", "I": "ATT", "L": "CTG", "K": "AAA",
+      "M": "ATG", "F": "TTT", "P": "CCG", "S": "AGC",
+      "T": "ACC", "W": "TGG", "Y": "TAT", "V": "GTG"
+    },
+    "rare_codons_to_avoid": ["AGA", "AGG", "CGA", "ATA", "CTA", "GGA"]
+  },
+  "codon_usage_human": {
+    "most_preferred": {
+      "A": "GCC", "R": "AGG", "N": "AAC", "D": "GAC",
+      "C": "TGC", "Q": "CAG", "E": "GAG", "G": "GGC",
+      "H": "CAC", "I": "ATC", "L": "CTG", "K": "AAG",
+      "M": "ATG", "F": "TTC", "P": "CCC", "S": "AGC",
+      "T": "ACC", "W": "TGG", "Y": "TAC", "V": "GTG"
+    }
+  },
+  "codon_usage_yeast": {
+    "most_preferred": {
+      "A": "GCT", "R": "AGA", "N": "AAC", "D": "GAT",
+      "C": "TGT", "Q": "CAA", "E": "GAA", "G": "GGT",
+      "H": "CAT", "I": "ATT", "L": "TTG", "K": "AAG",
+      "M": "ATG", "F": "TTC", "P": "CCA", "S": "TCT",
+      "T": "ACT", "W": "TGG", "Y": "TAC", "V": "GTT"
+    }
+  }
+}

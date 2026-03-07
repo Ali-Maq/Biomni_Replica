@@ -1,0 +1,27 @@
+{
+  "housekeeping_genes": {
+    "universal": ["rpoB", "gyrB", "recA", "dnaK", "groEL", "atpD"],
+    "Escherichia": ["adk", "fumC", "gyrB", "icd", "mdh", "purA", "recA"],
+    "Staphylococcus": ["arcC", "aroE", "glpF", "gmk", "pta", "tpi", "yqiL"],
+    "Streptococcus": ["aroE", "gdh", "gki", "recP", "spi", "xpt", "ddl"],
+    "Pseudomonas": ["acsA", "aroE", "guaA", "mutL", "nuoD", "ppsA", "trpE"],
+    "Salmonella": ["aroC", "dnaN", "hemD", "hisD", "purE", "sucA", "thrA"],
+    "Mycobacterium": ["argH", "cya", "glnA", "gnd", "murC", "pta", "purH"]
+  },
+  "16S_primers": {
+    "27F": "AGAGTTTGATCMTGGCTCAG",
+    "1492R": "TACGGYTACCTTGTTACGACTT",
+    "515F": "GTGYCAGCMGCCGCGGTAA",
+    "806R": "GGACTACNVGGGTWTCTAAT",
+    "341F": "CCTACGGGNGGCWGCAG",
+    "785R": "GACTACHVGGGTATCTAATCC"
+  },
+  "amr_gene_families": {
+    "beta_lactamases": ["blaTEM", "blaSHV", "blaCTX-M", "blaKPC", "blaNDM", "blaOXA"],
+    "aminoglycoside_modifying": ["aac", "aph", "ant"],
+    "quinolone_resistance": ["qnrA", "qnrB", "qnrS", "aac(6')-Ib-cr"],
+    "tetracycline_resistance": ["tetA", "tetB", "tetM", "tetO"],
+    "vancomycin_resistance": ["vanA", "vanB", "vanC"],
+    "colistin_resistance": ["mcr-1", "mcr-2", "mcr-3"]
+  }
+}

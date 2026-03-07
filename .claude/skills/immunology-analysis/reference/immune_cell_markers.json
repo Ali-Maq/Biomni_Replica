@@ -1,0 +1,37 @@
+{
+  "human": {
+    "surface_markers": {
+      "T cells": {"positive": ["CD3"], "negative": []},
+      "Helper T cells": {"positive": ["CD3", "CD4"], "negative": ["CD8"]},
+      "Cytotoxic T cells": {"positive": ["CD3", "CD8"], "negative": ["CD4"]},
+      "Tregs": {"positive": ["CD3", "CD4", "CD25", "FOXP3"], "negative": []},
+      "Naive T cells": {"positive": ["CD3", "CD45RA", "CCR7"], "negative": ["CD45RO"]},
+      "Memory T cells": {"positive": ["CD3", "CD45RO"], "negative": ["CD45RA"]},
+      "Effector memory T": {"positive": ["CD3", "CD45RO"], "negative": ["CCR7"]},
+      "Central memory T": {"positive": ["CD3", "CD45RO", "CCR7"], "negative": []},
+      "NK cells": {"positive": ["CD56", "CD16"], "negative": ["CD3"]},
+      "NKT cells": {"positive": ["CD3", "CD56"], "negative": []},
+      "B cells": {"positive": ["CD19", "CD20"], "negative": ["CD3"]},
+      "Plasma cells": {"positive": ["CD38", "CD138"], "negative": ["CD19", "CD20"]},
+      "Monocytes": {"positive": ["CD14", "CD33"], "negative": ["CD3", "CD19"]},
+      "Classical monocytes": {"positive": ["CD14"], "negative": ["CD16"]},
+      "Non-classical monocytes": {"positive": ["CD16"], "negative": ["CD14"]},
+      "Macrophages": {"positive": ["CD68", "CD163"], "negative": []},
+      "M1 macrophages": {"positive": ["CD68", "CD80", "CD86"], "negative": ["CD163"]},
+      "M2 macrophages": {"positive": ["CD68", "CD163", "CD206"], "negative": []},
+      "Dendritic cells (mDC)": {"positive": ["CD11c", "HLA-DR"], "negative": ["CD14"]},
+      "Plasmacytoid DC": {"positive": ["CD123", "CD303", "CD304"], "negative": ["CD11c"]},
+      "Neutrophils": {"positive": ["CD66b", "CD15"], "negative": ["CD14"]},
+      "Eosinophils": {"positive": ["CD193", "Siglec-8"], "negative": []},
+      "Basophils": {"positive": ["CD123", "CD203c", "FcεRI"], "negative": ["CD14"]},
+      "HSCs": {"positive": ["CD34", "CD117"], "negative": ["CD38", "lin"]}
+    },
+    "flow_panels": {
+      "T cell panel": ["CD3", "CD4", "CD8", "CD45RA", "CCR7", "CD25", "FOXP3"],
+      "B cell panel": ["CD19", "CD20", "CD27", "IgD", "CD38", "CD138"],
+      "Myeloid panel": ["CD14", "CD16", "CD11c", "HLA-DR", "CD123", "CD66b"],
+      "NK panel": ["CD3", "CD56", "CD16", "NKG2D", "NKp46"],
+      "Activation panel": ["CD69", "CD25", "HLA-DR", "CD38", "Ki67"]
+    }
+  }
+}

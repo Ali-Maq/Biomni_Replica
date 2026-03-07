@@ -1,0 +1,49 @@
+{
+  "cardiovascular": {
+    "heart_rate": {"unit": "bpm", "adult_range": [60, 100], "athlete": [40, 60]},
+    "systolic_bp": {"unit": "mmHg", "normal": [90, 120], "hypertension": [140, null]},
+    "diastolic_bp": {"unit": "mmHg", "normal": [60, 80], "hypertension": [90, null]},
+    "cardiac_output": {"unit": "L/min", "range": [4.0, 8.0]},
+    "stroke_volume": {"unit": "mL", "range": [60, 100]},
+    "ejection_fraction": {"unit": "%", "normal": [55, 70], "reduced": [null, 40]},
+    "svr": {"unit": "dyn·s/cm5", "range": [800, 1200]},
+    "map": {"unit": "mmHg", "range": [70, 105]}
+  },
+  "respiratory": {
+    "tidal_volume": {"unit": "mL", "range": [500, 600]},
+    "respiratory_rate": {"unit": "breaths/min", "range": [12, 20]},
+    "fev1_fvc_ratio": {"unit": "ratio", "normal": [0.70, 0.85]},
+    "pao2": {"unit": "mmHg", "range": [80, 100]},
+    "paco2": {"unit": "mmHg", "range": [35, 45]},
+    "spo2": {"unit": "%", "normal": [95, 100]}
+  },
+  "renal": {
+    "gfr": {"unit": "mL/min/1.73m2", "normal": [90, 120], "ckd_stage3": [30, 59]},
+    "serum_creatinine": {"unit": "mg/dL", "male": [0.7, 1.3], "female": [0.6, 1.1]},
+    "bun": {"unit": "mg/dL", "range": [7, 20]},
+    "urine_output": {"unit": "mL/kg/hr", "normal": [0.5, 1.5]}
+  },
+  "metabolic": {
+    "fasting_glucose": {"unit": "mg/dL", "normal": [70, 100], "diabetes": [126, null]},
+    "hba1c": {"unit": "%", "normal": [4.0, 5.6], "diabetes": [6.5, null]},
+    "total_cholesterol": {"unit": "mg/dL", "desirable": [null, 200]},
+    "ldl": {"unit": "mg/dL", "optimal": [null, 100]},
+    "hdl": {"unit": "mg/dL", "low_risk": [60, null]},
+    "triglycerides": {"unit": "mg/dL", "normal": [null, 150]}
+  },
+  "hematology": {
+    "hemoglobin": {"unit": "g/dL", "male": [13.5, 17.5], "female": [12.0, 16.0]},
+    "hematocrit": {"unit": "%", "male": [38.3, 48.6], "female": [35.5, 44.9]},
+    "wbc": {"unit": "x10^3/uL", "range": [4.5, 11.0]},
+    "platelets": {"unit": "x10^3/uL", "range": [150, 400]},
+    "neutrophils": {"unit": "%", "range": [40, 70]},
+    "lymphocytes": {"unit": "%", "range": [20, 40]}
+  },
+  "auditory": {
+    "abr_wave_i_latency": {"unit": "ms", "range": [1.3, 1.9]},
+    "abr_wave_iii_latency": {"unit": "ms", "range": [3.5, 4.1]},
+    "abr_wave_v_latency": {"unit": "ms", "range": [5.3, 5.9]},
+    "abr_i_v_interpeak": {"unit": "ms", "range": [3.8, 4.4]},
+    "hearing_threshold_normal": {"unit": "dB HL", "range": [-10, 25]}
+  }
+}
