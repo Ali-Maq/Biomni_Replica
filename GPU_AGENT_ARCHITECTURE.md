@@ -86,14 +86,14 @@ Biomni uses LangGraph + XML tag parsing. We replace this entirely with the Claud
 | Custom LangGraph state machine | Built-in agent loop with `query()` | Zero boilerplate |
 | `ToolRetriever` (LLM picks indices) | Claude's native tool selection | Claude reads tool descriptions natively |
 | Manual code execution sandbox | Built-in `Bash` tool | Sandboxed, permission-controlled |
-| No subagent support | `Agent` tool with `AgentDefinition` | Parallel subagents for domain isolation |
+| No subagent support | `Task` tool with `AgentDefinition` | Parallel subagents for domain isolation |
 | No session management | `session_id` resume + compaction | Long-running research sessions |
 | No permission control | `permission_mode` system | Safety for destructive operations |
 
 ### 1.2 Core Orchestrator Implementation
 
 ```python
-import anyio
+import asyncio
 from claude_agent_sdk import (
     query,
     ClaudeAgentOptions,
@@ -142,7 +142,11 @@ async def run_biomedical_agent(user_query: str, data_dir: str = "./data"):
             thinking={"type": "adaptive"},
 
             # --- Tools ---
-            allowed_tools=["Read", "Write", "Bash", "Glob", "Grep", "Agent"],
+            # Task = spawn subagents, ToolSearch = dynamic tool discovery
+            allowed_tools=["Read", "Write", "Bash", "Glob", "Grep",
+                           "Task", "ToolSearch", "TodoWrite"],
+            setting_sources=["project"],  # Load CLAUDE.md, skills from cwd
+            effort="high",  # Thorough reasoning for research tasks
 
             # --- MCP Servers (one per domain) ---
             mcp_servers={
@@ -197,7 +201,7 @@ async def run_biomedical_agent(user_query: str, data_dir: str = "./data"):
             },
 
             # --- Safety ---
-            permission_mode="acceptEdits",
+            permission_mode="acceptEdits",  # Auto-approve file edits
             max_turns=50,
             max_budget_usd=10.0,
         ),
@@ -205,7 +209,18 @@ async def run_biomedical_agent(user_query: str, data_dir: str = "./data"):
         if isinstance(message, SystemMessage) and message.subtype == "init":
             session_id = message.session_id
         if isinstance(message, ResultMessage):
-            return message.result, session_id
+            if message.subtype == "success":
+                return message.result, session_id
+            elif message.subtype == "error_max_turns":
+                print(f"Hit turn limit. Resume with session {session_id}.")
+                return None, session_id
+            elif message.subtype == "error_max_budget_usd":
+                if message.total_cost_usd is not None:
+                    print(f"Hit budget. Cost: ${message.total_cost_usd:.4f}")
+                return None, session_id
+            else:
+                print(f"Stopped: {message.subtype}")
+                return None, session_id
 
 
 def _mcp_server(domain: str) -> dict:
@@ -698,11 +713,18 @@ The Agent SDK's `mcp_servers` parameter lets each domain run as an
 isolated process. Tools are discovered automatically. No manual tool
 schema management. Hot-reloadable during development.
 
-### Decision 2: Let Claude see all 178 tool descriptions natively
+### Decision 2: ToolSearch for on-demand tool discovery
 
-178 tools x ~80 tokens = ~14K tokens. Claude Opus 4.6 has 200K context.
-No retriever needed. Claude's native tool selection beats Biomni's
-regex-parsed index approach.
+The Agent SDK has a built-in `ToolSearch` tool that lets Claude dynamically
+discover tools from MCP servers WITHOUT preloading all 178 definitions.
+This is Biomni's ToolRetriever built into the SDK natively.
+
+Two strategies:
+- **Preload all (simple)**: 178 tools x ~80 tokens = ~14K tokens. Works.
+  But each MCP server loads ALL schemas into every request.
+- **ToolSearch (production)**: Tools discovered on-demand. Context cost
+  scales with tools actually USED, not AVAILABLE. Replaces Biomni's
+  entire `retriever.py` with zero custom code.
 
 ### Decision 3: Three-tier container strategy
 
@@ -722,3 +744,151 @@ Critical for cold starts and on-demand dependency installation.
 Biomedical research sessions span hours. Session resumption preserves
 full context. Compaction handles sessions approaching 200K context
 by summarizing earlier turns.
+
+---
+
+## ADDENDUM: Corrections From Latest Agent SDK Docs (March 2026)
+
+### Correction 1: Subagents use `Task` tool, not `Agent`
+
+The Agent SDK invokes subagents via the **`Task`** tool:
+
+```python
+# CORRECT: Include Task in allowed_tools for subagent access
+allowed_tools=["Read", "Write", "Bash", "Glob", "Grep", "Task"]
+
+agents={
+    "code-reviewer": AgentDefinition(
+        description="Expert code reviewer.",
+        prompt="Analyze code quality.",
+        tools=["Read", "Glob", "Grep"],
+    )
+}
+```
+
+### Correction 2: ToolSearch replaces Biomni's entire ToolRetriever
+
+The SDK's built-in `ToolSearch` tool dynamically discovers tools from MCP
+servers without preloading all schemas. This is the production-recommended
+approach for 178+ tools:
+
+```python
+# Claude sees "predict ADMET for aspirin"
+# 1. Calls ToolSearch("ADMET pharmacology drug prediction")
+# 2. ToolSearch returns matching tools from connected MCP servers
+# 3. Claude calls the discovered tool
+# No custom retriever code needed.
+```
+
+### Correction 3: setting_sources loads CLAUDE.md and skills
+
+```python
+options=ClaudeAgentOptions(
+    setting_sources=["project"],  # Loads CLAUDE.md, skills/, commands/
+)
+```
+
+This means our data lake descriptions and library catalog go in CLAUDE.md:
+
+```markdown
+# CLAUDE.md (in project root)
+
+## Biomedical Data Lake
+Available at ./data/data_lake/:
+- cosmic/: Cancer mutations, gene census (COSMIC v101)
+- gene_sets/: MSigDB hallmark, curated, immunologic
+- variants/: GWAS catalog, GeneBass pLoF/missense
+- expression/: GTEx tissue TPM, Human Protein Atlas
+
+## Summary Instructions
+When summarizing this conversation, always preserve:
+- Current research objective and acceptance criteria
+- File paths that have been read or modified
+- Analysis results and intermediate findings
+- Tool errors and how they were resolved
+```
+
+### Correction 4: Effort levels for cost optimization
+
+```python
+# Simple database query
+effort="low"     # "What genes associate with BRCA1?" -> query API -> done
+
+# Standard analysis
+effort="medium"  # "Run GSEA on this gene list" -> format -> done
+
+# Complex research (default)
+effort="high"    # "Analyze scRNA-seq and identify novel cell types"
+
+# Deep investigation (Opus 4.6 only)
+effort="max"     # "Design CRISPR screen for DNA repair in glioblastoma"
+```
+
+### Correction 5: ResultMessage subtypes for error handling
+
+```python
+if isinstance(message, ResultMessage):
+    if message.subtype == "success":
+        print(message.result)
+    elif message.subtype == "error_max_turns":
+        print(f"Hit turn limit. Resume session {message.session_id}")
+    elif message.subtype == "error_max_budget_usd":
+        if message.total_cost_usd is not None:
+            print(f"Hit budget at ${message.total_cost_usd:.4f}")
+    elif message.subtype == "error_during_execution":
+        print("API or execution error")
+```
+
+### Correction 6: Compaction with customizable preservation
+
+Context compaction fires automatically at ~200K. Customize what gets
+preserved via CLAUDE.md (loaded by setting_sources):
+
+```markdown
+## Summary Instructions
+When summarizing, always preserve:
+- The current research objective
+- All file paths modified
+- Gene lists, variant IDs, dataset names
+- Statistical results and p-values
+```
+
+### Correction 7: Parallel tool execution rules
+
+Read-only tools (Read, Glob, Grep, MCP readOnly tools) run concurrently.
+State-modifying tools (Edit, Write, Bash) run sequentially.
+Mark MCP tools as readOnly for parallel execution:
+
+```python
+@tool(
+    "query_uniprot",
+    "Query UniProt protein database",
+    {"query": str},
+    annotations={"readOnlyHint": True},  # Enables parallel execution
+)
+async def query_uniprot(args):
+    ...
+```
+
+### New: Hooks for GPU audit and safety
+
+```python
+from claude_agent_sdk import HookMatcher
+
+async def log_gpu_usage(input_data, tool_use_id, context):
+    tool_name = input_data.get("tool_name", "unknown")
+    with open("./gpu_audit.log", "a") as f:
+        f.write(f"{tool_name}: {input_data}\n")
+    return {}
+
+options = ClaudeAgentOptions(
+    hooks={
+        "PostToolUse": [
+            HookMatcher(
+                matcher="diffdock|admet|scvi|cellpose|vina",
+                hooks=[log_gpu_usage],
+            )
+        ]
+    }
+)
+```
