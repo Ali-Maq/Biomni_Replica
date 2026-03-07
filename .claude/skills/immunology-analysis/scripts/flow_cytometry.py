@@ -16,12 +16,21 @@ def main():
 
     t0 = time.time()
 
-    import fcsparser
     import numpy as np
     import pandas as pd
 
-    # Parse FCS file
-    meta, df = fcsparser.parse(args.fcs, reformat_meta=True)
+    # Parse FCS or CSV file
+    if args.fcs.endswith(".csv"):
+        df = pd.read_csv(args.fcs)
+        meta = {}
+    else:
+        try:
+            import fcsparser
+            meta, df = fcsparser.parse(args.fcs, reformat_meta=True)
+        except ImportError:
+            print(json.dumps({"status": "error",
+                              "message": "fcsparser not installed. Run: uv pip install fcsparser. Or provide CSV."}))
+            sys.exit(1)
     print(f"Loaded {len(df)} events, {len(df.columns)} channels", file=sys.stderr)
 
     # Apply transformation

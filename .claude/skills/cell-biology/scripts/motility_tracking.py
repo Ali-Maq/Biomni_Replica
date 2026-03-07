@@ -19,10 +19,23 @@ def main():
     import pandas as pd
 
     df = pd.read_csv(args.input)
-    id_col = [c for c in df.columns if "track" in c.lower() or "id" in c.lower()][0]
-    x_col = [c for c in df.columns if c.lower() in ["x", "x_pos", "position_x"]][0]
-    y_col = [c for c in df.columns if c.lower() in ["y", "y_pos", "position_y"]][0]
-    t_col = [c for c in df.columns if c.lower() in ["t", "frame", "time", "timepoint"]][0]
+    def _find_col(df, candidates, fallback_idx=None):
+        for c in df.columns:
+            if c.lower() in candidates:
+                return c
+        if fallback_idx is not None and fallback_idx < len(df.columns):
+            return df.columns[fallback_idx]
+        return df.columns[0]
+
+    id_matches = [c for c in df.columns if "track" in c.lower() or "id" in c.lower()]
+    if id_matches:
+        id_col = id_matches[0]
+    else:
+        df["_track_id"] = 0  # single track
+        id_col = "_track_id"
+    x_col = _find_col(df, ["x", "x_pos", "position_x"], 1)
+    y_col = _find_col(df, ["y", "y_pos", "position_y"], 2)
+    t_col = _find_col(df, ["t", "frame", "time", "timepoint"], 0)
 
     # Convert to physical units
     df["x_um"] = df[x_col] * args.pixel_size

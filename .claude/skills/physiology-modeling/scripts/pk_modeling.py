@@ -27,7 +27,8 @@ def main():
         # Non-compartmental analysis
         cmax = float(np.max(concs))
         tmax = float(times[np.argmax(concs)])
-        auc = float(np.trapz(concs, times))
+        _trapz = getattr(np, "trapezoid", getattr(np, "trapz", None))
+        auc = float(_trapz(concs, times))
 
         # Terminal phase
         if len(concs) > 3:

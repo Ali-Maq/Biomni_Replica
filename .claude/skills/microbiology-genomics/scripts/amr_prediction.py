@@ -12,8 +12,8 @@ def main():
     parser = argparse.ArgumentParser(description="AMR prediction")
     parser.add_argument("--input", required=True, help="Genome assembly FASTA")
     parser.add_argument("--database", default="resfinder", choices=["resfinder", "card", "amrfinder"])
-    parser.add_argument("--identity", type=float, default=80, help="Min identity %")
-    parser.add_argument("--coverage", type=float, default=60, help="Min coverage %")
+    parser.add_argument("--identity", type=float, default=80, help="Min identity pct")
+    parser.add_argument("--coverage", type=float, default=60, help="Min coverage pct")
     parser.add_argument("--output-dir", default="./amr_results")
     args = parser.parse_args()
 

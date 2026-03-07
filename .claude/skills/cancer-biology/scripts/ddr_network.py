@@ -15,8 +15,13 @@ def main():
 
     t0 = time.time()
 
+    import os
     import requests
-    genes = [g.strip() for g in args.gene_list.split(",")]
+    if os.path.exists(args.gene_list):
+        with open(args.gene_list) as f:
+            genes = [line.strip() for line in f if line.strip()]
+    else:
+        genes = [g.strip() for g in args.gene_list.split(",")]
     print(f"Analyzing DDR network for {len(genes)} genes", file=sys.stderr)
 
     # Fetch interactions from STRING

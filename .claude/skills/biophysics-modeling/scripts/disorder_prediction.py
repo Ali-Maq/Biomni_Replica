@@ -22,10 +22,23 @@ def main():
         seq = args.sequence
 
     import numpy as np
-    import metapredict as meta
 
-    scores = meta.predict_disorder(seq)
-    scores = np.array(scores)
+    try:
+        import metapredict as meta
+        scores = np.array(meta.predict_disorder(seq))
+    except ImportError:
+        # Fallback: simple composition-based disorder proxy
+        disorder_aa = set("AEQSGPDNKRT")
+        order_aa = set("WFYILMVC")
+        window = 21
+        scores = np.zeros(len(seq))
+        for i in range(len(seq)):
+            start = max(0, i - window // 2)
+            end = min(len(seq), i + window // 2 + 1)
+            w = seq[start:end]
+            d_count = sum(1 for aa in w if aa in disorder_aa)
+            scores[i] = d_count / len(w)
+        print("Note: using composition-based fallback (install metapredict for ML predictions)", file=sys.stderr)
 
     threshold = 0.5
     disordered = scores > threshold

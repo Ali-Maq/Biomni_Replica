@@ -10,9 +10,9 @@ def main():
     parser.add_argument("--sequence", required=True, help="DNA sequence")
     args = parser.parse_args()
 
-    from Bio.Seq import Seq
-    seq = Seq(args.sequence.upper().replace(" ", ""))
-    rc = str(seq.reverse_complement())
+    seq = args.sequence.upper().replace(" ", "")
+    complement = str.maketrans("ATCGRYSWKMBDHVN", "TAGCYRSWMKVHDBN")
+    rc = seq.translate(complement)[::-1]
 
     gc = (seq.count("G") + seq.count("C")) / max(len(seq), 1) * 100
 

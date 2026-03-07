@@ -17,15 +17,13 @@ def main():
 
     t0 = time.time()
     import numpy as np
-    import pandas as pd
     from scipy.optimize import curve_fit
 
-    df = pd.read_csv(args.input)
-    num_cols = df.select_dtypes(include=[np.number]).columns
-    s_col = args.substrate_col or num_cols[0]
-    r_col = args.rate_col or num_cols[1]
-    S = df[s_col].values
-    v = df[r_col].values
+    data = np.loadtxt(args.input, delimiter=",", skiprows=1)
+    s_idx = int(args.substrate_col) if args.substrate_col and args.substrate_col.isdigit() else 0
+    r_idx = int(args.rate_col) if args.rate_col and args.rate_col.isdigit() else 1
+    S = data[:, s_idx]
+    v = data[:, r_idx]
 
     models = {
         "michaelis_menten": (lambda S, Vmax, Km: Vmax * S / (Km + S), ["Vmax", "Km"], [max(v), np.median(S)]),
