@@ -8,8 +8,18 @@ Run: python -m bioagent.mcp_servers.literature
 import os
 from typing import Optional
 
-# from mcp.server import Server
-# server = Server("literature-tools")
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    class _StubMCP:
+        def __init__(self, name): self.name = name
+        def tool(self, **kw):
+            def deco(fn): return fn
+            return deco
+        def run(self): print(f"{self.name}: mcp SDK not installed. Run: uv pip install mcp")
+    FastMCP = _StubMCP
+
+mcp = FastMCP("literature-tools")
 
 
 class SearchSession:
@@ -28,16 +38,15 @@ class SearchSession:
         offset = session["offset"]
         if offset >= session["total"]:
             return []
-        # Would fetch next page from API
         return None
 
 
 _search_state = SearchSession()
 
 
-# @server.tool(annotations={"readOnlyHint": True})
+@mcp.tool(annotations={"readOnlyHint": True})
 async def search_pubmed(query: str, max_results: int = 20,
-                        sort: str = "relevance", min_date: str = None) -> dict:
+                        sort: str = "relevance", min_date: str = None) -> str:
     """Search PubMed for biomedical literature."""
     from pymed import PubMed
 
@@ -57,12 +66,12 @@ async def search_pubmed(query: str, max_results: int = 20,
         })
 
     _search_state.store(query, articles, len(articles))
-    return {"content": [{"type": "text", "text": str(articles)}]}
+    return str(articles)
 
 
-# @server.tool(annotations={"readOnlyHint": True})
+@mcp.tool(annotations={"readOnlyHint": True})
 async def search_arxiv(query: str, max_results: int = 20,
-                       category: str = "q-bio") -> dict:
+                       category: str = "q-bio") -> str:
     """Search arXiv preprints."""
     import arxiv
 
@@ -84,47 +93,25 @@ async def search_arxiv(query: str, max_results: int = 20,
             "pdf_url": result.pdf_url,
         })
 
-    return {"content": [{"type": "text", "text": str(papers)}]}
+    return str(papers)
 
 
-# @server.tool(annotations={"readOnlyHint": True})
-async def search_scholar(query: str, max_results: int = 10) -> dict:
-    """Search Google Scholar for academic papers."""
-    from scholarly import scholarly
-
-    results = []
-    search_query = scholarly.search_pubs(query)
-    for i, result in enumerate(search_query):
-        if i >= max_results:
-            break
-        results.append({
-            "title": result.get("bib", {}).get("title"),
-            "authors": result.get("bib", {}).get("author", [])[:5],
-            "year": result.get("bib", {}).get("pub_year"),
-            "venue": result.get("bib", {}).get("venue"),
-            "citations": result.get("num_citations", 0),
-            "url": result.get("pub_url"),
-        })
-
-    return {"content": [{"type": "text", "text": str(results)}]}
-
-
-# @server.tool(annotations={"readOnlyHint": True})
+@mcp.tool(annotations={"readOnlyHint": True})
 async def search_semantic_scholar(query: str, max_results: int = 20,
-                                  year_range: str = None) -> dict:
+                                  year_range: str = None) -> str:
     """Search Semantic Scholar API for papers with citation context."""
     import requests
     params = {"query": query, "limit": max_results, "fields": "title,authors,year,abstract,citationCount,url"}
     if year_range:
         params["year"] = year_range
     response = requests.get("https://api.semanticscholar.org/graph/v1/paper/search", params=params)
-    return {"content": [{"type": "text", "text": str(response.json())}]}
+    return str(response.json())
 
 
-# @server.tool(annotations={"readOnlyHint": True})
-async def extract_pdf_text(pdf_path: str, pages: str = None) -> dict:
+@mcp.tool(annotations={"readOnlyHint": True})
+async def extract_pdf_text(pdf_path: str, pages: str = None) -> str:
     """Extract text from a PDF file. Optionally specify page range (e.g., '1-5')."""
-    import fitz  # PyMuPDF
+    import fitz
 
     doc = fitz.open(pdf_path)
     text_parts = []
@@ -139,31 +126,30 @@ async def extract_pdf_text(pdf_path: str, pages: str = None) -> dict:
         page = doc[i]
         text_parts.append(f"--- Page {i + 1} ---\n{page.get_text()}")
 
-    return {"content": [{"type": "text", "text": "\n".join(text_parts)}]}
+    return "\n".join(text_parts)
 
 
-# @server.tool(annotations={"readOnlyHint": True})
-async def get_paper_citations(doi: str, max_results: int = 20) -> dict:
+@mcp.tool(annotations={"readOnlyHint": True})
+async def get_paper_citations(doi: str, max_results: int = 20) -> str:
     """Get papers that cite a given paper (by DOI) from Semantic Scholar."""
     import requests
     response = requests.get(
         f"https://api.semanticscholar.org/graph/v1/paper/DOI:{doi}/citations",
         params={"fields": "title,authors,year,citationCount", "limit": max_results},
     )
-    return {"content": [{"type": "text", "text": str(response.json())}]}
+    return str(response.json())
 
 
-# @server.tool(annotations={"readOnlyHint": True})
-async def get_paper_references(doi: str, max_results: int = 20) -> dict:
+@mcp.tool(annotations={"readOnlyHint": True})
+async def get_paper_references(doi: str, max_results: int = 20) -> str:
     """Get papers referenced by a given paper (by DOI) from Semantic Scholar."""
     import requests
     response = requests.get(
         f"https://api.semanticscholar.org/graph/v1/paper/DOI:{doi}/references",
         params={"fields": "title,authors,year,citationCount", "limit": max_results},
     )
-    return {"content": [{"type": "text", "text": str(response.json())}]}
+    return str(response.json())
 
 
 if __name__ == "__main__":
-    # server.run()
-    print("Literature MCP server ready with 7 search tools")
+    mcp.run()
